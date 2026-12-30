@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Marketing Operations Hub — Campaña</title>
+<link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div>
+      <h1 id="pageTitle">Nueva campaña</h1>
+      <p class="tag">Captura aquí lo que luego se sube en bulk a Salesforce</p>
+    </div>
+    <nav class="tabs">
+      <a href="/index.html">Campañas</a>
+    </nav>
+  </header>
+
+  <div id="errorBox"></div>
+  <div id="msgBox"></div>
+
+  <div class="campaign-id-preview">
+    <span class="l">Campaign ID (= Campaign Name en Salesforce) — se fija al crear, ya no cambia después</span>
+    <span id="idPreview">—</span>
+  </div>
+
+  <form id="campaignForm">
+    <div class="card">
+      <h2>Identificación</h2>
+      <p class="hint">Estos campos arman el Campaign ID. Una vez creada la campaña, quedan fijos.</p>
+      <div class="grid-3">
+        <div class="field">
+          <label>Quarter</label>
+          <select name="quarter" id="f_quarter" required>
+            <option value="">—</option>
+            <option>Q1</option><option>Q2</option><option>Q3</option><option>Q4</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Fiscal Year (FY)</label>
+          <input type="number" name="fiscalYear" id="f_fiscalYear" placeholder="2026" required />
+        </div>
+        <div class="field">
+          <label>Región (convención de nombre)</label>
+          <input type="text" name="region" id="f_region" list="regionSuggestions" placeholder="LATAM_CACE" required />
+          <datalist id="regionSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label>País</label>
+          <input type="text" name="country" id="f_country" />
+        </div>
+        <div class="field">
+          <label>Segmento</label>
+          <select name="segment" id="f_segment" required>
+            <option value="">—</option>
+            <option>Client</option>
+            <option>Server</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Vendor type</label>
+          <input type="text" name="vendorType" id="f_vendorType" list="vendorTypeSuggestions" required />
+          <datalist id="vendorTypeSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label>Vendor / OEM / Partner (nombre)</label>
+          <input type="text" name="vendorName" id="f_vendorName" placeholder="ej. HP, Dell, Lenovo" />
+        </div>
+        <div class="field">
+          <label>Initiative Name</label>
+          <input type="text" name="initiativeName" id="f_initiativeName" placeholder="ej. HP Partnership" required />
+        </div>
+        <div class="field">
+          <label>Activity Type</label>
+          <input type="text" name="activityType" id="f_activityType" list="activityTypeSuggestions" placeholder="opcional — déjalo vacío si no aplica" />
+          <datalist id="activityTypeSuggestions"></datalist>
+        </div>
+        <div class="field" id="adminSubregionField" style="display:none;">
+          <label>Subregión</label>
+          <select name="subregion" id="f_subregion">
+            <option value="CCACE">CCACE</option>
+            <option value="ACPE">ACPE</option>
+            <option value="MX">MX</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Planeación</h2>
+      <div class="grid-3">
+        <div class="field">
+          <label>Status (Hub)</label>
+          <input type="text" name="status" id="f_status" list="statusSuggestions" />
+          <datalist id="statusSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label>Business Priority</label>
+          <input type="text" name="businessPriority" id="f_businessPriority" list="bpSuggestions" />
+          <datalist id="bpSuggestions">
+            <option value="Win Key Accounts / Premium Expansion and Ryzen IA"></option>
+            <option value="Scale w/ OEMS"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label>Priority Level</label>
+          <input type="text" name="priorityLevel" id="f_priorityLevel" list="priorityLevelSuggestions" />
+          <datalist id="priorityLevelSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label>ZBB / Budget Bucket</label>
+          <input type="text" name="zbbBucket" id="f_zbbBucket" placeholder="ej. ZBB 3, Comarketing" />
+        </div>
+        <div class="field">
+          <label>Initiative Type</label>
+          <input type="text" name="initiativeType" id="f_initiativeType" list="initiativeTypeSuggestions" />
+          <datalist id="initiativeTypeSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label>Spend Type</label>
+          <input type="text" name="spendType" id="f_spendType" list="spendTypeSuggestions" />
+          <datalist id="spendTypeSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label>Top Account</label>
+          <input type="text" name="topAccount" id="f_topAccount" />
+        </div>
+        <div class="field">
+          <label>Owner(s)</label>
+          <input type="text" name="ownerNames" id="f_ownerNames" placeholder="Nombre 1 | Nombre 2" />
+        </div>
+        <div class="field">
+          <label>Start Date</label>
+          <input type="date" name="startDate" id="f_startDate" />
+        </div>
+        <div class="field">
+          <label>End Date</label>
+          <input type="date" name="endDate" id="f_endDate" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Descripción</label>
+        <textarea name="description" id="f_description" rows="3"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Datos operativos adicionales</h2>
+      <p class="hint">Campos usados en la planeación del equipo que no forman parte de los 19 campos confirmados de Salesforce — se quedan en el Hub como contexto operativo.</p>
+      <div class="grid-3">
+        <div class="field">
+          <label>Bucket</label>
+          <input type="text" name="bucket" id="f_bucket" list="bucketSuggestions" placeholder="ej. Comarketing" />
+          <datalist id="bucketSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <input type="text" name="category" id="f_category" list="categorySuggestions" />
+          <datalist id="categorySuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label>Audience</label>
+          <input type="text" name="audience" id="f_audience" list="audienceSuggestions" />
+          <datalist id="audienceSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label>Funnel / Objective</label>
+          <input type="text" name="funnelObjective" id="f_funnelObjective" list="funnelObjectiveSuggestions" />
+          <datalist id="funnelObjectiveSuggestions"></datalist>
+        </div>
+        <div class="field">
+          <label>Account (Government)</label>
+          <input type="text" name="accountGovernment" id="f_accountGovernment" />
+        </div>
+        <div class="field">
+          <label>Another Account</label>
+          <input type="text" name="anotherAccount" id="f_anotherAccount" />
+        </div>
+        <div class="field">
+          <label>Distri / Channel</label>
+          <input type="text" name="distriChannel" id="f_distriChannel" />
+        </div>
+        <div class="field">
+          <label>Type of fund</label>
+          <input type="text" name="typeOfFund" id="f_typeOfFund" list="typeOfFundSuggestions" placeholder="ej. ALIANZA, OPEX" />
+          <datalist id="typeOfFundSuggestions"></datalist>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Plan vs Actual</h2>
+      <div class="grid-3">
+        <div class="field"><label>Planned Budget (USD)</label><input type="number" step="0.01" name="plannedBudget" id="f_plannedBudget" /></div>
+        <div class="field"><label>Actual Budget (USD)</label><input type="number" step="0.01" name="actualBudget" id="f_actualBudget" /></div>
+        <div class="field"><label>Planned Attendees</label><input type="number" name="plannedAttendees" id="f_plannedAttendees" /></div>
+        <div class="field"><label>Actual Attendees</label><input type="number" name="actualAttendees" id="f_actualAttendees" /></div>
+        <div class="field"><label>Planned Units</label><input type="number" name="plannedUnits" id="f_plannedUnits" /></div>
+        <div class="field"><label>Actual Units</label><input type="number" name="actualUnits" id="f_actualUnits" /></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Performance digital</h2>
+      <p class="hint">Solo aplica si Activity Type = Digital — déjalos en 0 para campañas presenciales.</p>
+      <div class="grid-3">
+        <div class="field"><label>Impressions</label><input type="number" name="impressions" id="f_impressions" /></div>
+        <div class="field"><label>Clicks</label><input type="number" name="clicks" id="f_clicks" /></div>
+        <div class="field"><label>Engagement</label><input type="number" name="engagement" id="f_engagement" /></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Foto de portada</h2>
+      <input type="file" id="coverInput" accept="image/*" />
+      <input type="hidden" name="imageUrl" id="f_imageUrl" />
+      <img id="coverPreview" class="cover-preview" style="display:none;" />
+    </div>
+
+    <button class="btn" type="submit" id="submitBtn">Guardar campaña</button>
+  </form>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+  const params = new URLSearchParams(location.search);
+  const editSubregion = params.get("subregion");
+  const editId = params.get("id");
+  const isEdit = !!(editSubregion && editId);
+
+  const IDENTITY_FIELD_IDS = ["f_quarter", "f_fiscalYear", "f_region", "f_segment", "f_vendorType", "f_initiativeName", "f_activityType"];
+
+  function currentIdentityFields() {
+    return {
+      quarter: document.getElementById("f_quarter").value,
+      fiscalYear: document.getElementById("f_fiscalYear").value,
+      region: document.getElementById("f_region").value,
+      segment: document.getElementById("f_segment").value,
+      vendorType: document.getElementById("f_vendorType").value,
+      initiativeName: document.getElementById("f_initiativeName").value,
+      activityType: document.getElementById("f_activityType").value,
+    };
+  }
+
+  function updateIdPreview() {
+    const id = buildCampaignIdPreview(currentIdentityFields());
+    document.getElementById("idPreview").textContent = id || "— completa los campos de Identificación —";
+  }
+
+  ["f_quarter", "f_fiscalYear", "f_region", "f_segment", "f_vendorType", "f_initiativeName", "f_activityType"].forEach((id) =>
+    document.getElementById(id).addEventListener("input", updateIdPreview)
+  );
+
+  function lockIdentityFieldsForEdit(values) {
+    IDENTITY_FIELD_IDS.forEach((id) => {
+      const el = document.getElementById(id);
+      const name = el.name;
+      el.disabled = true;
+      const hidden = document.createElement("input");
+      hidden.type = "hidden";
+      hidden.name = name;
+      hidden.value = values[name] != null ? values[name] : el.value;
+      el.insertAdjacentElement("afterend", hidden);
+    });
+  }
+
+  function populateForm(c) {
+    Object.keys(c).forEach((key) => {
+      const el = document.querySelector(`[name="${key}"]`);
+      if (el) el.value = c[key] != null ? c[key] : "";
+    });
+    if (c.imageUrl) {
+      document.getElementById("coverPreview").src = c.imageUrl;
+      document.getElementById("coverPreview").style.display = "block";
+    }
+    updateIdPreview();
+  }
+
+  // Todas las listas de abajo son SUGERENCIAS (datalist), no un picklist
+  // cerrado — ver nota grande en campaignModel.js. Se duplican aquí porque
+  // el frontend es JS plano sin build step y no puede hacer require() del
+  // archivo del servidor; si cambian allá, hay que actualizar aquí también.
+  function fillDatalist(id, values) {
+    const dl = document.getElementById(id);
+    values.forEach((v) => {
+      const opt = document.createElement("option");
+      opt.value = v;
+      dl.appendChild(opt);
+    });
+  }
+  fillDatalist("regionSuggestions", ["LATAM_Sola", "LATAM_Colombia", "LATAM_CACE", "LATAM_MX"]);
+  fillDatalist("statusSuggestions", ["Planning", "Creado", "Execution", "Finished", "Cancelled", "Postponed", "Out of scope"]);
+  fillDatalist("vendorTypeSuggestions", ["AMD", "OEM", "Partner"]);
+  fillDatalist("activityTypeSuggestions", ["Event", "Digital", "Training", "PR"]);
+  fillDatalist("priorityLevelSuggestions", ["Baseline", "Strategic", "High"]);
+  fillDatalist("initiativeTypeSuggestions", [
+    "Engagement", "Acquisition", "Sponsorship", "Customer Acquisition", "Giveaways / Loyalty",
+    "OEM Approach", "Partner Enablement", "Partnership", "Seed Unit",
+  ]);
+  fillDatalist("spendTypeSuggestions", ["Media", "Event", "Branding"]);
+  fillDatalist("bucketSuggestions", ["Comarketing"]);
+  fillDatalist("categorySuggestions", [
+    "AMD-led Lead Generation/ABM", "AMD-led Other", "AMD-led Tradeshow/Event", "AMD-led Training Programs",
+    "Partner-Led Events", "Partner-Led Tradeshow/Event", "Partner-Led Training Programs",
+  ]);
+  fillDatalist("audienceSuggestions", ["Channel - SIs", "End User", "End User - Channel", "OEM"]);
+  fillDatalist("funnelObjectiveSuggestions", ["Awareness", "Consideration / Preference", "Convertion"]);
+  fillDatalist("typeOfFundSuggestions", ["ALIANZA", "OPEX"]);
+
+  async function checkAccessAndInit() {
+    try {
+      const data = await Api.listCampaigns();
+      if (data.access && data.access.isAdmin) {
+        document.getElementById("adminSubregionField").style.display = "block";
+      }
+    } catch {}
+
+    if (isEdit) {
+      document.getElementById("pageTitle").textContent = "Editar campaña";
+      document.getElementById("submitBtn").textContent = "Guardar cambios";
+      try {
+        const data = await Api.getCampaign(editSubregion, editId);
+        populateForm(data.campaign);
+        lockIdentityFieldsForEdit(data.campaign);
+      } catch (err) {
+        document.getElementById("errorBox").innerHTML = `<div class="error-banner">${escapeHtml(err.message)}</div>`;
+      }
+    } else {
+      updateIdPreview();
+    }
+  }
+  checkAccessAndInit();
+
+  document.getElementById("coverInput").addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const payload = await fileToBase64Payload(file);
+      const result = await Api.uploadAsset(payload.fileName, payload.contentType, payload.dataBase64);
+      document.getElementById("f_imageUrl").value = result.url;
+      document.getElementById("coverPreview").src = result.url;
+      document.getElementById("coverPreview").style.display = "block";
+    } catch (err) {
+      document.getElementById("errorBox").innerHTML = `<div class="error-banner">${escapeHtml(err.message)}</div>`;
+    }
+  });
+
+  document.getElementById("campaignForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    const body = Object.fromEntries(new FormData(form).entries());
+    try {
+      if (isEdit) {
+        await Api.updateCampaign(editSubregion, editId, body);
+      } else {
+        await Api.createCampaign(body);
+      }
+      location.href = "/index.html";
+    } catch (err) {
+      document.getElementById("errorBox").innerHTML = `<div class="error-banner">${escapeHtml(err.message)}</div>`;
+    }
+  });
+</script>
+</body>
+</html>

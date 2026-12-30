@@ -1,0 +1,13 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "",
+    "AZURE_STORAGE_CONNECTION_STRING": "<connection string del Storage Account pcuewebdemo>",
+    "AZURE_STORAGE_ACCOUNT_NAME": "pcuewebdemo",
+    "AZURE_STORAGE_ACCOUNT_KEY": "<account key del storage account>",
+    "ALLOWED_GITHUB_USERNAMES": "mpreciad72",
+    "ADMIN_GITHUB_USERNAMES": "mpreciad72",
+    "OWNER_SUBREGION_MAP": "usuario-karina:CCACE,usuario-seudy:ACPE,usuario-mariano:MX"
+  }
+}

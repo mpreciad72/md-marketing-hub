@@ -1,0 +1,21 @@
+{
+  "routes": [
+    { "route": "/", "allowedRoles": ["authenticated"], "headers": { "cache-control": "no-cache, must-revalidate" } },
+    { "route": "/index.html", "allowedRoles": ["authenticated"], "headers": { "cache-control": "no-cache, must-revalidate" } },
+    { "route": "/new-campaign.html", "allowedRoles": ["authenticated"] },
+    { "route": "/api/*", "allowedRoles": ["authenticated"] }
+  ],
+  "responseOverrides": {
+    "401": {
+      "statusCode": 302,
+      "redirect": "/.auth/login/github?post_login_redirect_uri=/index.html"
+    }
+  },
+  "navigationFallback": {
+    "rewrite": "/index.html",
+    "exclude": ["/api/*", "/css/*", "/js/*"]
+  },
+  "globalHeaders": {
+    "X-Content-Type-Options": "nosniff"
+  }
+}

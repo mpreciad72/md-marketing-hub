@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Marketing Operations Hub — Campañas</title>
+<link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div>
+      <h1>Marketing Operations Hub</h1>
+      <p class="tag">Campañas y puente hacia Salesforce — AMD Commercial Enterprise LATAM</p>
+    </div>
+    <nav class="tabs">
+      <a href="/index.html" class="active">Campañas</a>
+      <a href="#" id="logoutLink">Salir</a>
+    </nav>
+  </header>
+
+  <div id="errorBox"></div>
+  <div id="msgBox"></div>
+
+  <div class="stats-row" id="statsRow"></div>
+
+  <div class="toolbar">
+    <div class="filters">
+      <select id="subregionFilter"><option value="">Todas las subregiones</option></select>
+      <select id="statusFilter"><option value="">Cualquier estado</option></select>
+      <select id="segmentFilter">
+        <option value="">Client y Server</option>
+        <option>Client</option>
+        <option>Server</option>
+      </select>
+      <label class="check"><input type="checkbox" id="onlyPendingFilter" /> Solo pendientes de Salesforce</label>
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn secondary" id="markSyncedBtn" disabled>Marcar seleccionadas como subidas</button>
+      <a class="btn secondary" id="exportLink" href="#">Exportar CSV para Salesforce</a>
+      <a class="btn" href="/new-campaign.html">+ Nueva campaña</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <table id="campaignsTable">
+      <thead>
+        <tr>
+          <th class="checkbox-cell"><input type="checkbox" id="selectAll" /></th>
+          <th>Iniciativa</th>
+          <th>Campaign ID</th>
+          <th>Subregión</th>
+          <th>País</th>
+          <th>Segmento</th>
+          <th>Business Priority</th>
+          <th>Estado</th>
+          <th>Salesforce</th>
+        </tr>
+      </thead>
+      <tbody id="campaignsBody"></tbody>
+    </table>
+    <div class="empty" id="emptyMsg" style="display:none;">No hay campañas que coincidan con el filtro.</div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+  let allCampaigns = [];
+  let isAdmin = false;
+
+  function statusClass(status) {
+    return "status-" + String(status || "").toLowerCase().replace(/[^a-z]/g, "");
+  }
+
+  function renderStats(filtered) {
+    const total = filtered.length;
+    const pending = filtered.filter((c) => c.salesforceStatus !== "Subida").length;
+    const plannedBudget = filtered.reduce((sum, c) => sum + (Number(c.plannedBudget) || 0), 0);
+    const attendees = filtered.reduce((sum, c) => sum + (Number(c.plannedAttendees) || 0), 0);
+    document.getElementById("statsRow").innerHTML = `
+      <div class="card stat"><div class="l">Campañas</div><div class="n">${total}</div></div>
+      <div class="card stat"><div class="l">Pendientes de subir a Salesforce</div><div class="n">${pending}</div></div>
+      <div class="card stat"><div class="l">Presupuesto planeado</div><div class="n">${formatMoney(plannedBudget)}</div></div>
+      <div class="card stat"><div class="l">Asistentes planeados</div><div class="n">${attendees.toLocaleString("en-US")}</div></div>
+    `;
+  }
+
+  function currentFilters() {
+    return {
+      subregion: document.getElementById("subregionFilter").value,
+      status: document.getElementById("statusFilter").value,
+      segment: document.getElementById("segmentFilter").value,
+      onlyPending: document.getElementById("onlyPendingFilter").checked,
+    };
+  }
+
+  function renderCampaigns() {
+    const f = currentFilters();
+    const filtered = allCampaigns.filter((c) =>
+      (!f.subregion || c.subregion === f.subregion) &&
+      (!f.status || c.status === f.status) &&
+      (!f.segment || c.segment === f.segment) &&
+      (!f.onlyPending || c.salesforceStatus !== "Subida")
+    );
+    renderStats(filtered);
+    const body = document.getElementById("campaignsBody");
+    body.innerHTML = filtered
+      .map(
+        (c) => `
+      <tr>
+        <td class="checkbox-cell"><input type="checkbox" class="rowCheck" data-subregion="${escapeHtml(c.subregion)}" data-id="${escapeHtml(c.campaignId)}" /></td>
+        <td class="row-link" onclick="goTo('${encodeURIComponent(c.subregion)}','${encodeURIComponent(c.campaignId)}')">${escapeHtml(c.initiativeName)}</td>
+        <td class="id-cell row-link" onclick="goTo('${encodeURIComponent(c.subregion)}','${encodeURIComponent(c.campaignId)}')" title="${escapeHtml(c.campaignId)}">${escapeHtml(c.campaignId)}</td>
+        <td>${escapeHtml(c.subregion)}</td>
+        <td>${escapeHtml(c.country)}</td>
+        <td>${escapeHtml(c.segment)}</td>
+        <td>${escapeHtml(c.businessPriority)}</td>
+        <td><span class="badge ${statusClass(c.status)}"><span class="dot"></span>${escapeHtml(c.status)}</span></td>
+        <td>${salesforceBadge(c.salesforceStatus)}</td>
+      </tr>`
+      )
+      .join("");
+    document.getElementById("emptyMsg").style.display = filtered.length ? "none" : "block";
+    updateExportLink(f);
+    updateMarkSyncedButton();
+  }
+
+  function goTo(subregion, id) {
+    location.href = `/new-campaign.html?subregion=${subregion}&id=${id}`;
+  }
+
+  function updateExportLink(f) {
+    document.getElementById("exportLink").href = Api.exportUrl(isAdmin ? f.subregion : "", f.onlyPending);
+  }
+
+  function selectedItems() {
+    return Array.from(document.querySelectorAll(".rowCheck:checked")).map((el) => ({
+      subregion: el.dataset.subregion,
+      campaignId: el.dataset.id,
+    }));
+  }
+
+  function updateMarkSyncedButton() {
+    document.getElementById("markSyncedBtn").disabled = selectedItems().length === 0;
+  }
+
+  async function load() {
+    try {
+      const data = await Api.listCampaigns();
+      allCampaigns = data.campaigns;
+      isAdmin = !!(data.access && data.access.isAdmin);
+      if (isAdmin) {
+        const sel = document.getElementById("subregionFilter");
+        ["CCACE", "ACPE", "MX"].forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = s; opt.textContent = s;
+          sel.appendChild(opt);
+        });
+      }
+      // El status ya no es un picklist cerrado (ver campaignModel.js), así
+      // que el filtro se arma con los valores reales presentes en los datos
+      // en vez de una lista fija — para no esconder campañas con un status
+      // real que no estuviera en una lista hardcodeada.
+      const statusSel = document.getElementById("statusFilter");
+      const statuses = Array.from(new Set(allCampaigns.map((c) => c.status).filter(Boolean))).sort();
+      statuses.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s; opt.textContent = s;
+        statusSel.appendChild(opt);
+      });
+      renderCampaigns();
+    } catch (err) {
+      document.getElementById("errorBox").innerHTML = `<div class="error-banner">${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  ["subregionFilter", "statusFilter", "segmentFilter", "onlyPendingFilter"].forEach((id) =>
+    document.getElementById(id).addEventListener("change", renderCampaigns)
+  );
+
+  document.getElementById("selectAll").addEventListener("change", (e) => {
+    document.querySelectorAll(".rowCheck").forEach((el) => { el.checked = e.target.checked; });
+    updateMarkSyncedButton();
+  });
+
+  document.getElementById("campaignsBody").addEventListener("change", (e) => {
+    if (e.target.classList.contains("rowCheck")) updateMarkSyncedButton();
+  });
+
+  document.getElementById("markSyncedBtn").addEventListener("click", async () => {
+    const items = selectedItems();
+    if (!items.length) return;
+    if (!confirm(`¿Confirmas que ya subiste estas ${items.length} campaña(s) a Salesforce?`)) return;
+    try {
+      const result = await Api.markSynced(items);
+      document.getElementById("msgBox").innerHTML = `<div class="msg-banner">${result.updated} campaña(s) marcadas como subidas.${result.failed.length ? " " + result.failed.length + " con error." : ""}</div>`;
+      await load();
+    } catch (err) {
+      document.getElementById("errorBox").innerHTML = `<div class="error-banner">${escapeHtml(err.message)}</div>`;
+    }
+  });
+
+  document.getElementById("logoutLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    location.href = "/.auth/logout";
+  });
+
+  load();
+</script>
+</body>
+</html>
